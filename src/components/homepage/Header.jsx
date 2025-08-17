@@ -1,8 +1,10 @@
-export default function Header() {
+export default function Header(data = []) {
     return (
         <header className="flex">
-            <img src="#" alt=""/>
-            <h2>Main Channel</h2>
+            {data && <> {data.channel && <>
+                <img src="#" alt=""/>
+                <h2>{data.channel.name}</h2>
+            </>} </>}
         </header>
     );
 }

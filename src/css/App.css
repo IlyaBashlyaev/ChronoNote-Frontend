@@ -30,6 +30,10 @@ h3 {
   font-size: 20px;
 }
 
+h4 {
+  font-size: 18px;
+}
+
 button.default {
   min-width: 40px;
   height: 40px;

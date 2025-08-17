@@ -1,6 +1,6 @@
 import {useState, createRef} from "react";
 import {Link, Navigate} from "react-router-dom";
-import axiosClient from "../../axios-client.js";
+import axios from "../../axios-client.js";
 import Button from "../Button.jsx";
 import {use_state_context} from "../../context/ContextProvider.jsx";
 
@@ -25,7 +25,7 @@ export default function SignUp() {
             password_confirmation: password_confirmation_ref.current.value
         };
 
-        axiosClient.post('/sign-up', data, {withCredentials: false})
+        axios.post('/sign-up', data, {withCredentials: false})
             .then(({data}) => {
                 setUser(data.user);
                 setToken(data.token);

@@ -2,19 +2,23 @@ import {useState} from "react";
 import ToggleSidebar from "./ToggleSidebar.jsx";
 import Button from "../Button.jsx";
 import {use_state_context} from "../../context/ContextProvider.jsx";
-import axiosClient from "../../axios-client.js";
+import axios from "../../axios-client.js";
+import {Navigate} from "react-router-dom";
 
-export default function Sidebar() {
+export default function Sidebar(data = []) {
     const {user, setUser, setToken} = use_state_context(),
           [active, setActive] = useState(false),
           [width, setWidth] = useState(window.innerWidth),
-          handleClick = () => setActive(!active);
+          [slug, setSlug] = useState(window.channel_slug),
+          handle_click = () => setActive(!active);
+
+    if (slug !== window.channel_slug) return (<Navigate to={'/c/#' + slug}/>);
     window.addEventListener('resize', () => setWidth(window.innerWidth));
 
     const sign_out = event => {
         event.preventDefault();
 
-        axiosClient.post('/sign-out', {}, {withCredentials: false}).then(() => {
+        axios.post('/sign-out', {}, {withCredentials: false}).then(() => {
             setUser({});
             setToken(null);
         });
@@ -32,14 +36,22 @@ export default function Sidebar() {
                     </div>
                     <h3>All channels</h3>
                     <article className="channels flex">
-                        <section className="flex">
-                            <img src="#" alt=""/>
-                            <div className="channel-name">
-                                <b>Ilya Bashlyaev</b><br/>
-                                <span>Hello World!</span>
-                            </div>
-                            <div>9:41</div>
-                        </section>
+                        {data && <> {data.channels && <>
+                            {data.channels.map(channel => (
+                                <section
+                                    className={channel.slug === window.channel_slug ? 'flex selected' : 'flex'}
+                                    key={channel.slug}
+                                    onClick={() => setSlug(channel.slug)}// window.location.href = '/c/#' + channel.slug}
+                                >
+                                    <img src={channel.icon_url} alt=""/>
+                                    <div className="channel-name">
+                                        <h4>{channel.name}</h4><br/>
+                                        <span>[Last Message]</span>
+                                    </div>
+                                    <div>[Time]</div>
+                                </section>
+                            ))}
+                        </>} </>}
                     </article>
                 </div>
                 <div className="account flex">
@@ -47,9 +59,9 @@ export default function Sidebar() {
                     <a onClick={sign_out}>Sign out</a>
                 </div>
             </aside>
-            {width <= 1200 && <ToggleSidebar type="xmark" margin_left="300px" onClick={handleClick}></ToggleSidebar>}
+            {width <= 1200 && <ToggleSidebar type="xmark" margin_left="300px" onClick={handle_click}></ToggleSidebar>}
         </>}
 
-        {!active && width <= 1200 && <ToggleSidebar type="bars" margin_left="0px" onClick={handleClick}></ToggleSidebar>}
+        {!active && width <= 1200 && <ToggleSidebar type="bars" margin_left="0px" onClick={handle_click}></ToggleSidebar>}
     </>);
 }

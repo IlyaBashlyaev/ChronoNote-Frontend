@@ -17,12 +17,16 @@ export default function Footer() {
     };
     useEffect(() => handleInput(), []);
 
+    const make_note = () => {
+
+    };
+
     return (
-        <footer className="flex">
+        <footer className="flex" onSubmit={make_note()}>
             <textarea ref={textareaRef} placeholder="Write a note..." onInput={handleInput} style={{height: height + 'px'}}></textarea>
             <Button fa_icon="microphone" color="gray"></Button>
             <Button fa_icon="link" color="gray"></Button>
-            <Button text="Send" fa_icon="paper-plane" bg_color="blue"></Button>
+            <Button text="Send" fa_icon="paper-plane" bg_color="blue" type="submit"></Button>
         </footer>
     );
 }

@@ -34,15 +34,22 @@ aside > .sidebar-content > h3 {
   margin-top: 48px;
 }
 aside > .sidebar-content > article.channels {
-  margin-top: 24px;
+  margin-top: 12px;
   flex-direction: column;
-  gap: 24px;
 }
 aside > .sidebar-content > article.channels > section {
+  padding: 12px 0;
   font-size: 14px;
-  height: 60px;
+  height: 84px;
   gap: 24px;
   overflow: hidden;
+}
+aside > .sidebar-content > article.channels > section.selected {
+  position: relative;
+  width: calc(100% + 48px);
+  right: 24px;
+  padding-left: 24px;
+  background-color: #fafafa;
 }
 aside > .sidebar-content > article.channels > section > img {
   min-width: 60px;

@@ -1,4 +1,5 @@
 import { createContext, useState, useContext } from 'react';
+import axios from "../axios-client.js";
 
 const StateContext = createContext({
     user: null,
@@ -13,11 +14,12 @@ export const ContextProvider = ({children}) => {
 
     const setToken = (token) => {
         _setToken(token);
-        if (token)
-            localStorage.setItem('ACCESS_TOKEN', token);
-        else
-            localStorage.removeItem('ACCESS_TOKEN');
+        if (token) localStorage.setItem('ACCESS_TOKEN', token);
+        else localStorage.removeItem('ACCESS_TOKEN');
     };
+
+    if (!user.name)
+        axios.get('/user', {withCredentials: false}).then(user => setUser(user.data));
 
     return (
         <StateContext.Provider value={{

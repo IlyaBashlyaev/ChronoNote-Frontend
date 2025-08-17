@@ -2,7 +2,7 @@ import {Link, Navigate} from "react-router-dom";
 import Button from "../Button.jsx";
 import {use_state_context} from "../../context/ContextProvider.jsx";
 import {createRef, useState} from "react";
-import axiosClient from "../../axios-client.js";
+import axios from "../../axios-client.js";
 
 export default function SignIn() {
     const {token, setUser, setToken} = use_state_context();
@@ -21,7 +21,7 @@ export default function SignIn() {
             password: password_ref.current.value
         };
 
-        axiosClient.post('/sign-in', data, {withCredentials: false})
+        axios.post('/sign-in', data, {withCredentials: false})
             .then(({data}) => {
                 setUser(data.user);
                 setToken(data.token);

@@ -1,18 +1,18 @@
-import axios from 'axios';
+import axios_client from 'axios';
 
-const axiosClient = axios.create({
+const axios = axios_client.create({
     baseURL: 'https://api.chrononote.app/api',
     withCredentials: true,
     headers: {'Accept': 'application/json'}
 });
 
-axiosClient.interceptors.request.use(config => {
+axios.interceptors.request.use(config => {
     const token = localStorage.getItem('ACCESS_TOKEN');
     if (token) config.headers.Authorization = 'Bearer ' + token;
     return config;
 });
 
-axiosClient.interceptors.response.use(response => {
+axios.interceptors.response.use(response => {
     return response;
 }, error => {
     const {response} = error;
@@ -21,4 +21,4 @@ axiosClient.interceptors.response.use(response => {
     throw error;
 });
 
-export default axiosClient;
+export default axios;
