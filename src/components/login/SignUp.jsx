@@ -18,14 +18,14 @@ export default function SignUp() {
         event.preventDefault();
         setErrors(null);
 
-        const data = {
+        const payload = {
             name: name_ref.current.value,
             email: email_ref.current.value,
             password: password_ref.current.value,
             password_confirmation: password_confirmation_ref.current.value
         };
 
-        axios.post('/sign-up', data, {withCredentials: false})
+        axios.post('/sign-up', payload, {withCredentials: false})
             .then(({data}) => {
                 setUser(data.user);
                 setToken(data.token);
@@ -34,7 +34,7 @@ export default function SignUp() {
                 const response = error.response;
                 if (response && response.status === 422)
                     setErrors(response.data.errors);
-            })
+            });
     };
 
     return (

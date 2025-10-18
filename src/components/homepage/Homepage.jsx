@@ -12,14 +12,12 @@ export default function Homepage() {
     const {user, token, setUser} = use_state_context(),
           [channels, setChannels] = useState(null);
     var channel = [];
-
     if (!token) return <Navigate to="/sign-in"/>;
-    window.channel_slug = new URL(window.location.href).hash.substring(1);
 
     if (channels === null) {
-        if (window.channel_slug === '') {
+        if (location.hash === '') {
             const get_slug = async () => {
-                await axios.get('/channel-slug', {withCredentials: false})
+                await axios.get('/channels/slug', {withCredentials: false})
                     .then(({data}) => {
                         window.location.href = '/#' + data.slug;
                     });
@@ -35,15 +33,15 @@ export default function Homepage() {
         }
     }
 
-    else channel = channels.find(i => i.slug === window.channel_slug);
+    else channel = channels.find(i => i.slug === location.hash.slice(1));
 
     return (
         <main className="flex">
             <Sidebar channels={channels}></Sidebar>
             <div className="flex">
                 <Header channel={channel}></Header>
-                <Content></Content>
-                <Footer></Footer>
+                <Content channel={channel}></Content>
+                <Footer channel={channel}></Footer>
             </div>
         </main>
     );

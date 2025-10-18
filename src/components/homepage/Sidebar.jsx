@@ -9,10 +9,10 @@ export default function Sidebar(data = []) {
     const {user, setUser, setToken} = use_state_context(),
           [active, setActive] = useState(false),
           [width, setWidth] = useState(window.innerWidth),
-          [slug, setSlug] = useState(window.channel_slug),
+          [slug, setSlug] = useState(location.hash.slice(1)),
           handle_click = () => setActive(!active);
 
-    if (slug !== window.channel_slug) return (<Navigate to={'/c/#' + slug}/>);
+    if (slug !== location.hash.slice(1)) return (<Navigate to={'/c/#' + slug}/>);
     window.addEventListener('resize', () => setWidth(window.innerWidth));
 
     const sign_out = event => {
@@ -39,7 +39,7 @@ export default function Sidebar(data = []) {
                         {data && <> {data.channels && <>
                             {data.channels.map(channel => (
                                 <section
-                                    className={channel.slug === window.channel_slug ? 'flex selected' : 'flex'}
+                                    className={channel.slug === location.hash.slice(1) ? 'flex selected' : 'flex'}
                                     key={channel.slug}
                                     onClick={() => setSlug(channel.slug)}// window.location.href = '/c/#' + channel.slug}
                                 >

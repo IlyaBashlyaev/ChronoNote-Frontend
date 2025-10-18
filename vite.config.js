@@ -11,6 +11,6 @@ export default defineConfig({
             cert: fs.readFileSync('./certificates/cert.pem'),
         },
         host: 'chrononote.app',
-        port: 443
+        port: 3000
     }
 });

@@ -16,12 +16,12 @@ export default function SignIn() {
         event.preventDefault();
         setErrors(null);
 
-        const data = {
+        const payload = {
             email: email_ref.current.value,
             password: password_ref.current.value
         };
 
-        axios.post('/sign-in', data, {withCredentials: false})
+        axios.post('/sign-in', payload, {withCredentials: false})
             .then(({data}) => {
                 setUser(data.user);
                 setToken(data.token);

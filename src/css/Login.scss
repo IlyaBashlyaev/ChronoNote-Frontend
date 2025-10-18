@@ -4,6 +4,7 @@ main.login {
     background-color: #f5f5f5;
 
     > form {
+        position: relative;
         width: 400px;
         padding: 40px;
         flex-direction: column;

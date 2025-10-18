@@ -1,8 +1,11 @@
 import Button from "../Button.jsx";
 import {useEffect, useRef, useState} from "react";
+import axios from "../../axios-client.js";
+import {use_state_context} from "../../context/ContextProvider.jsx";
 
-export default function Footer() {
-    const textareaRef = useRef(null),
+export default function Footer(data = []) {
+    const {user} = use_state_context(),
+          textareaRef = useRef(null),
           [height, setHeight] = useState(20);
 
     const handleInput = () => {
@@ -17,16 +20,26 @@ export default function Footer() {
     };
     useEffect(() => handleInput(), []);
 
-    const make_note = () => {
+    const create_note = () => {
+        const payload = {
+            'type': 'text',
+            'content': textareaRef.current.value,
+            'channel_id': data.channel.id,
+            'user_id': user.id
+        };
 
+        axios.post('/notes/create', payload, {withCredentials: false})
+            .then(({data}) => {
+                if (data.success) location.reload();
+            });
     };
 
     return (
-        <footer className="flex" onSubmit={make_note()}>
+        <footer className="flex">
             <textarea ref={textareaRef} placeholder="Write a note..." onInput={handleInput} style={{height: height + 'px'}}></textarea>
             <Button fa_icon="microphone" color="gray"></Button>
             <Button fa_icon="link" color="gray"></Button>
-            <Button text="Send" fa_icon="paper-plane" bg_color="blue" type="submit"></Button>
+            <Button text="Send" fa_icon="paper-plane" bg_color="blue" type="submit" onClick={create_note}></Button>
         </footer>
     );
 }
