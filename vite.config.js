@@ -7,8 +7,8 @@ export default defineConfig({
     plugins: [react()],
     server: {
         https: {
-            key: fs.readFileSync('./certificates/key.pem'),
-            cert: fs.readFileSync('./certificates/cert.pem'),
+            key: fs.readFileSync('./certs/chrononote.test.crt'),
+            cert: fs.readFileSync('./certs/chrononote.test.key'),
         },
         host: 'chrononote.app',
         port: 3000
