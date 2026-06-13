@@ -1,7 +1,7 @@
 import axios_client from 'axios';
 
 const axios = axios_client.create({
-    baseURL: 'https://api.chrononote.app/api',
+    baseURL: 'https://api.chrononote.test/api',
     withCredentials: true,
     headers: {'Accept': 'application/json'}
 });
