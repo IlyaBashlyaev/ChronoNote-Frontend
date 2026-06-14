@@ -4,11 +4,12 @@ import axios from "../../axios-client.js";
 export default function Content(data = []) {
     const [notes, setNotes] = useState(null);
 
-    if (notes === null) {
-        axios.get('/notes?slug=' + location.hash.slice(1), {withCredentials: false})
+    while (notes !== null) {
+        await axios.get('/notes?slug=' + location.hash.slice(1), {withCredentials: false})
             .then(({data}) => {
                 setNotes(data);
             });
+        await new Promise(i => setTimeout(i, 1000));
     }
 
     let dates = notes ? notes.map(note => note.created_at.split(' ')[0]) : null;
