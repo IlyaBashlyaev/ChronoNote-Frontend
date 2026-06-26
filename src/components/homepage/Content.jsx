@@ -1,7 +1,7 @@
 import {useState} from "react";
 import axios from "../../axios-client.js";
 
-export default function Content(data = []) {
+export default async function Content(data = []) {
     const [notes, setNotes] = useState(null);
 
     while (notes !== null) {
