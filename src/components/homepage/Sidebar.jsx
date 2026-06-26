@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import ToggleSidebar from "./ToggleSidebar.jsx";
 import Button from "../Button.jsx";
 import {use_state_context} from "../../context/ContextProvider.jsx";
@@ -10,7 +10,28 @@ export default function Sidebar(data = []) {
           [active, setActive] = useState(false),
           [width, setWidth] = useState(window.innerWidth),
           [slug, setSlug] = useState(location.hash.slice(1)),
+          [lastNotes, setLastNotes] = useState({}),
           handle_click = () => setActive(!active);
+
+    useEffect(() => {
+        if (!data.channels) return;
+        data.channels.forEach(channel => {
+            axios.get('/notes/last', {params: {slug: channel.slug}, withCredentials: false})
+                .then(({data: note}) => {
+                    if (note) setLastNotes(prev => ({...prev, [channel.slug]: note}));
+                });
+        });
+    }, [data.channels]);
+
+    const formatTime = dateString => {
+        const d = new Date(dateString);
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    };
+
+    const truncateMessage = content => {
+        if (!content) return '';
+        return content.length > 10 ? content.slice(0, 10) + '...' : content;
+    };
 
     if (slug !== location.hash.slice(1)) return (<Navigate to={'/c/#' + slug}/>);
     window.addEventListener('resize', () => setWidth(window.innerWidth));
@@ -46,9 +67,9 @@ export default function Sidebar(data = []) {
                                     <img src={channel.icon_url} alt=""/>
                                     <div className="channel-name">
                                         <h4>{channel.name}</h4><br/>
-                                        <span>[Last Message]</span>
+                                        <span>{truncateMessage(lastNotes[channel.slug]?.content)}</span>
                                     </div>
-                                    <div>[Time]</div>
+                                    <div>{lastNotes[channel.slug] ? formatTime(lastNotes[channel.slug].created_at) : ''}</div>
                                 </section>
                             ))}
                         </>} </>}
