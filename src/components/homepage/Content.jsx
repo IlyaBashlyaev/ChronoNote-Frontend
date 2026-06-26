@@ -1,16 +1,15 @@
-import {useState} from "react";
+import {useState, useEffect} from "react";
 import axios from "../../axios-client.js";
 
-export default async function Content(data = []) {
+export default function Content() {
     const [notes, setNotes] = useState(null);
 
-    while (notes !== null) {
-        await axios.get('/notes?slug=' + location.hash.slice(1), {withCredentials: false})
+    useEffect(() => {
+        axios.get('/notes?slug=' + window.location.hash.slice(1), {withCredentials: false})
             .then(({data}) => {
                 setNotes(data);
             });
-        await new Promise(i => setTimeout(i, 1000));
-    }
+    }, []);
 
     let dates = notes ? notes.map(note => note.created_at.split(' ')[0]) : null;
 
