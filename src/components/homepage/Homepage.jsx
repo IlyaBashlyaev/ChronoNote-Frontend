@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import {Navigate} from "react-router-dom";
 import Sidebar from "./Sidebar.jsx";
 import Header from "./Header.jsx";
@@ -6,13 +6,17 @@ import Content from "./Content.jsx";
 import Footer from "./Footer.jsx";
 import {use_state_context} from "../../context/ContextProvider.jsx";
 import axios from "../../axios-client.js";
-import SignIn from "../login/SignIn.jsx";
 
 export default function Homepage() {
-    const {user, token, setUser} = use_state_context(),
+    const {token} = use_state_context(),
           [channels, setChannels] = useState(null);
-    var channel = [];
+
     if (!token) return <Navigate to="/sign-in"/>;
+
+    const loadChannels = () => {
+        axios.get('/channels', {withCredentials: false})
+            .then(({data}) => setChannels(data));
+    };
 
     if (channels === null) {
         if (location.hash === '') {
@@ -21,23 +25,18 @@ export default function Homepage() {
                     .then(({data}) => {
                         window.location.href = '/#' + data.slug;
                     });
-            }
+            };
             get_slug();
-        }
-
-        else {
-            axios.get('/channels', {withCredentials: false})
-                .then(({data}) => {
-                    setChannels(data);
-                });
+        } else {
+            loadChannels();
         }
     }
 
-    else channel = channels.find(i => i.slug === location.hash.slice(1));
+    const channel = channels ? channels.find(i => i.slug === location.hash.slice(1)) : null;
 
     return (
         <main className="flex">
-            <Sidebar channels={channels}></Sidebar>
+            <Sidebar channels={channels} onRefresh={loadChannels}></Sidebar>
             <div className="flex">
                 <Header channel={channel}></Header>
                 <Content channel={channel}></Content>

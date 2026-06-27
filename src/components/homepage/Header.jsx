@@ -1,10 +1,12 @@
-export default function Header(data = []) {
+export default function Header({channel}) {
     return (
         <header className="flex">
-            {data && <> {data.channel && <>
-                <img src="#" alt=""/>
-                <h2>{data.channel.name}</h2>
-            </>} </>}
+            {channel && <>
+                <div className="channel-emoji" style={{fontSize: '24px', minWidth: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#eee', borderRadius: '50%'}}>
+                    {channel.emoji || '📁'}
+                </div>
+                <h2>{channel.name}</h2>
+            </>}
         </header>
     );
 }

@@ -1,7 +1,7 @@
 import {createBrowserRouter} from 'react-router-dom';
-import './css/App.css';
-import './css/Homepage.css';
-import './css/Login.css';
+import './scss/App.scss';
+import './scss/Homepage.scss';
+import './scss/Login.scss';
 import './js/fontawesome.min.js';
 
 import Homepage from "./components/homepage/Homepage.jsx";
