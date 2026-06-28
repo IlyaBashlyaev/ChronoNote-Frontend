@@ -3,7 +3,7 @@ import axios from "../../axios-client.js";
 import ContextMenu from "./ContextMenu.jsx";
 import Modal from "./Modal.jsx";
 
-export default function Note({note, showDate, onRefresh}) {
+export default function Note({note, showDate, onRefresh, ...props}) {
     const [contextMenu, setContextMenu] = useState(null);
     const [modal, setModal] = useState(false);
 
@@ -30,7 +30,7 @@ export default function Note({note, showDate, onRefresh}) {
     const timeStr = note.created_at.split(' ')[1].split(':').slice(0, 2).join(':');
 
     return (
-        <div>
+        <div {...props}>
             {showDate && (
                 <div className="note-date flex flex-center">
                     <div className="node-date-content">{note.created_at.split(' ')[0]}</div>

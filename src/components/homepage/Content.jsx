@@ -1,9 +1,13 @@
 import {useState, useEffect, useRef} from "react";
+import {flushSync} from "react-dom";
 import axios from "../../axios-client.js";
-import Note from "./Note.jsx";
+import Batch from "./Batch.jsx";
 
 const BATCH = 10;
 const MAX_WINDOW = BATCH * 2;
+
+const noteTop    = id => document.querySelector(`[data-note-id="${id}"]`)?.getBoundingClientRect().top    ?? 0;
+const noteBottom = id => document.querySelector(`[data-note-id="${id}"]`)?.getBoundingClientRect().bottom ?? 0;
 
 export default function Content({slug, notesVersion}) {
     const [notes, setNotes] = useState([]);
@@ -45,18 +49,18 @@ export default function Content({slug, notesVersion}) {
                 setLoadingEarlier(false);
                 if (!data?.length) { setHasEarlier(false); return; }
 
-                const prevScrollHeight = document.documentElement.scrollHeight;
                 const combined = [...data, ...snapshot];
                 const newNotes = combined.length > MAX_WINDOW ? combined.slice(0, MAX_WINDOW) : combined;
+                const anchorId = snapshot[0].db_id ?? snapshot[0].id;
 
-                setNotes(newNotes);
-                setHasEarlier(data.length >= BATCH);
-                if (combined.length > MAX_WINDOW) setHasNewer(true);
-                // Shift scroll down by the height the prepended notes added so
-                // the user keeps seeing the same notes they were looking at.
-                requestAnimationFrame(() => {
-                    window.scrollTo(0, window.scrollY + document.documentElement.scrollHeight - prevScrollHeight);
+                flushSync(() => {
+                    setNotes(newNotes);
+                    setHasEarlier(data.length >= BATCH);
+                    if (combined.length > MAX_WINDOW) setHasNewer(true);
                 });
+
+                // <Begin of old batch>: first note of the old batch at viewport top.
+                window.scrollTo(0, window.scrollY + noteTop(anchorId));
             });
     };
 
@@ -76,14 +80,17 @@ export default function Content({slug, notesVersion}) {
 
                 const combined = [...snapshot, ...data];
                 const newNotes = combined.length > MAX_WINDOW ? combined.slice(-MAX_WINDOW) : combined;
+                const anchorId = snapshot[snapshot.length - 1].db_id ?? snapshot[snapshot.length - 1].id;
 
-                setNotes(newNotes);
-                setHasNewer(data.length >= BATCH);
-                if (combined.length > MAX_WINDOW) setHasEarlier(true);
-                // Stay pinned to the bottom after the window slides forward.
-                requestAnimationFrame(() => {
-                    window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight);
+                flushSync(() => {
+                    setNotes(newNotes);
+                    setHasNewer(data.length >= BATCH);
+                    if (combined.length > MAX_WINDOW) setHasEarlier(true);
                 });
+
+                // <End of old batch> - window.innerHeight: last note of the old
+                // batch sitting at the bottom of the viewport.
+                window.scrollTo(0, window.scrollY + noteBottom(anchorId) - window.innerHeight);
             });
     };
 
@@ -91,12 +98,16 @@ export default function Content({slug, notesVersion}) {
         const scrollTop = window.scrollY;
         const distFromBottom = document.documentElement.scrollHeight - scrollTop - window.innerHeight;
         isAtBottomRef.current = distFromBottom < 50;
-        if (scrollTop < 50 && hasEarlier && !loadingEarlierRef.current) loadEarlierNotes();
-        if (distFromBottom < 50 && hasNewer && !loadingNewerRef.current) loadNewerNotes();
+
+        const atTop = scrollTop < 60;
+        const atBottom = distFromBottom < 60;
+
+        // Mutually exclusive: when the page is short both flags can be true
+        // simultaneously — treat that as "at top" and let the auto-fill effect handle it.
+        if (atTop && !atBottom && hasEarlier && !loadingEarlierRef.current) loadEarlierNotes();
+        if (atBottom && !atTop && hasNewer   && !loadingNewerRef.current)   loadNewerNotes();
     };
 
-    // Keep a ref so the window listener always calls the latest handleScroll
-    // (with fresh hasEarlier/hasNewer closure values) without re-attaching.
     const handleScrollRef = useRef(handleScroll);
     handleScrollRef.current = handleScroll;
 
@@ -106,11 +117,9 @@ export default function Content({slug, notesVersion}) {
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    // If the page isn't tall enough to scroll, onScroll never fires.
-    // Back-fill with earlier notes until the page becomes scrollable.
     useEffect(() => {
         if (!hasEarlier || loadingEarlierRef.current) return;
-        if (document.documentElement.scrollHeight <= window.innerHeight + 50) loadEarlierNotes();
+        if (document.documentElement.scrollHeight <= window.innerHeight + 60) loadEarlierNotes();
     }, [hasEarlier, notes.length]);
 
     useEffect(() => {
@@ -124,18 +133,18 @@ export default function Content({slug, notesVersion}) {
         if (notesVersion > 0) loadNotes(true);
     }, [notesVersion]);
 
+    const batches = [];
+    for (let i = 0; i < notes.length; i += BATCH) batches.push(notes.slice(i, i + BATCH));
+
     return (
         <article className="content flex">
             {loadingEarlier && <div className="notes-loading">Loading earlier notes…</div>}
             <div className="content-spacer" />
-            {notes.map((note, index) => (
-                <Note
-                    key={note.db_id ?? note.id}
-                    note={note}
-                    showDate={
-                        index === 0 ||
-                        notes[index - 1].created_at.split(' ')[0] !== note.created_at.split(' ')[0]
-                    }
+            {batches.map((batch, batchIndex) => (
+                <Batch
+                    key={batch[0].db_id ?? batch[0].id}
+                    notes={batch}
+                    prevLastNote={batchIndex === 0 ? null : batches[batchIndex - 1].at(-1)}
                     onRefresh={() => loadNotes(false)}
                 />
             ))}
