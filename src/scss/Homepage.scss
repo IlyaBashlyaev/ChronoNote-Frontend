@@ -6,7 +6,9 @@ main {
         position: relative;
         left: 300px;
         width: calc(100vw - 300px);
+        height: 100%;
         flex-direction: column;
+        overflow: hidden;
     }
 }
 
@@ -120,7 +122,8 @@ article.content {
     position: relative;
     padding: 76px 20px 76px 20px;
     width: 100%;
-    height: 100%;
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
     background-color: #f5f5f5;
     overflow-y: auto;
@@ -138,7 +141,7 @@ article.content {
         color: #aaa;
     }
 
-    > div > .note-date {
+    > section > div > .note-date {
         width: 100%;
         height: 72px;
         text-align: center;
@@ -151,7 +154,7 @@ article.content {
         }
     }
 
-    > div > section.note {
+    > section > div > section.note {
         cursor: context-menu;
         width: max-content;
         max-width: min(calc(100% - 82px), 2000px);
@@ -267,7 +270,7 @@ footer {
         }
     }
 
-    article.content > div > section.note {
+    article.content > section > div > section.note {
         max-width: 100%;
     }
 }

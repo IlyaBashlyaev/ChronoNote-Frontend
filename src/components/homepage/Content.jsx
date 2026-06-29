@@ -6,8 +6,6 @@ import Batch from "./Batch.jsx";
 const BATCH = 10;
 const MAX_WINDOW = BATCH * 2;
 
-const noteTop    = id => document.querySelector(`[data-note-id="${id}"]`)?.getBoundingClientRect().top    ?? 0;
-const noteBottom = id => document.querySelector(`[data-note-id="${id}"]`)?.getBoundingClientRect().bottom ?? 0;
 
 export default function Content({slug, notesVersion}) {
     const [notes, setNotes] = useState([]);
@@ -18,9 +16,11 @@ export default function Content({slug, notesVersion}) {
     const isAtBottomRef = useRef(true);
     const loadingEarlierRef = useRef(false);
     const loadingNewerRef = useRef(false);
+    const containerRef = useRef(null);
 
     const scrollToBottom = () => {
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        const el = containerRef.current;
+        if (el) el.scrollTo(0, el.scrollHeight);
     };
 
     const loadNotes = (scrollBottom = false) => {
@@ -45,13 +45,15 @@ export default function Content({slug, notesVersion}) {
 
         axios.get('/notes/earlier', {params: {slug, before}, withCredentials: false})
             .then(({data}) => {
-                loadingEarlierRef.current = false;
-                setLoadingEarlier(false);
-                if (!data?.length) { setHasEarlier(false); return; }
+                if (!data?.length) {
+                    loadingEarlierRef.current = false;
+                    setLoadingEarlier(false);
+                    setHasEarlier(false);
+                    return;
+                }
 
                 const combined = [...data, ...snapshot];
                 const newNotes = combined.length > MAX_WINDOW ? combined.slice(0, MAX_WINDOW) : combined;
-                const anchorId = snapshot[0].db_id ?? snapshot[0].id;
 
                 flushSync(() => {
                     setNotes(newNotes);
@@ -59,8 +61,8 @@ export default function Content({slug, notesVersion}) {
                     if (combined.length > MAX_WINDOW) setHasNewer(true);
                 });
 
-                // <Begin of old batch>: first note of the old batch at viewport top.
-                window.scrollTo(0, window.scrollY + noteTop(anchorId));
+                loadingEarlierRef.current = false;
+                setLoadingEarlier(false);
             });
     };
 
@@ -74,13 +76,15 @@ export default function Content({slug, notesVersion}) {
 
         axios.get('/notes/newer', {params: {slug, after}, withCredentials: false})
             .then(({data}) => {
-                loadingNewerRef.current = false;
-                setLoadingNewer(false);
-                if (!data?.length) { setHasNewer(false); return; }
+                if (!data?.length) {
+                    loadingNewerRef.current = false;
+                    setLoadingNewer(false);
+                    setHasNewer(false);
+                    return;
+                }
 
                 const combined = [...snapshot, ...data];
                 const newNotes = combined.length > MAX_WINDOW ? combined.slice(-MAX_WINDOW) : combined;
-                const anchorId = snapshot[snapshot.length - 1].db_id ?? snapshot[snapshot.length - 1].id;
 
                 flushSync(() => {
                     setNotes(newNotes);
@@ -88,38 +92,37 @@ export default function Content({slug, notesVersion}) {
                     if (combined.length > MAX_WINDOW) setHasEarlier(true);
                 });
 
-                // <End of old batch> - window.innerHeight: last note of the old
-                // batch sitting at the bottom of the viewport.
-                window.scrollTo(0, window.scrollY + noteBottom(anchorId) - window.innerHeight);
+                loadingNewerRef.current = false;
+                setLoadingNewer(false);
             });
     };
 
     const handleScroll = () => {
-        const scrollTop = window.scrollY;
-        const distFromBottom = document.documentElement.scrollHeight - scrollTop - window.innerHeight;
+        const el = containerRef.current;
+        if (!el) return;
+        const scrollTop = el.scrollTop;
+        const distFromBottom = el.scrollHeight - scrollTop - el.clientHeight;
         isAtBottomRef.current = distFromBottom < 50;
 
-        const atTop = scrollTop < 60;
-        const atBottom = distFromBottom < 60;
-
-        // Mutually exclusive: when the page is short both flags can be true
-        // simultaneously — treat that as "at top" and let the auto-fill effect handle it.
-        if (atTop && !atBottom && hasEarlier && !loadingEarlierRef.current) loadEarlierNotes();
-        if (atBottom && !atTop && hasNewer   && !loadingNewerRef.current)   loadNewerNotes();
+        if (distFromBottom < 60 && hasNewer   && !loadingNewerRef.current  && !loadingEarlierRef.current) loadNewerNotes();
+        else if (scrollTop < 60 && hasEarlier && !loadingEarlierRef.current && !loadingNewerRef.current)  loadEarlierNotes();
     };
 
     const handleScrollRef = useRef(handleScroll);
     handleScrollRef.current = handleScroll;
 
     useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
         const onScroll = () => handleScrollRef.current();
-        window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
+        el.addEventListener('scroll', onScroll);
+        return () => el.removeEventListener('scroll', onScroll);
     }, []);
 
     useEffect(() => {
         if (!hasEarlier || loadingEarlierRef.current) return;
-        if (document.documentElement.scrollHeight <= window.innerHeight + 60) loadEarlierNotes();
+        const el = containerRef.current;
+        if (el && el.scrollHeight <= el.clientHeight + 60) loadEarlierNotes();
     }, [hasEarlier, notes.length]);
 
     useEffect(() => {
@@ -137,7 +140,7 @@ export default function Content({slug, notesVersion}) {
     for (let i = 0; i < notes.length; i += BATCH) batches.push(notes.slice(i, i + BATCH));
 
     return (
-        <article className="content flex">
+        <article ref={containerRef} className="content flex">
             {loadingEarlier && <div className="notes-loading">Loading earlier notes…</div>}
             <div className="content-spacer" />
             {batches.map((batch, batchIndex) => (
