@@ -16,6 +16,7 @@ export default function Content({slug, notesVersion}) {
     const isAtBottomRef = useRef(true);
     const loadingEarlierRef = useRef(false);
     const loadingNewerRef = useRef(false);
+    const lastLoadTimeRef = useRef(0);
     const containerRef = useRef(null);
 
     const scrollToBottom = () => {
@@ -49,11 +50,16 @@ export default function Content({slug, notesVersion}) {
                     loadingEarlierRef.current = false;
                     setLoadingEarlier(false);
                     setHasEarlier(false);
+                    lastLoadTimeRef.current = Date.now();
                     return;
                 }
 
                 const combined = [...data, ...snapshot];
                 const newNotes = combined.length > MAX_WINDOW ? combined.slice(0, MAX_WINDOW) : combined;
+
+                const el = containerRef.current;
+                const scrollHeightBefore = el ? el.scrollHeight : 0;
+                const scrollTopBefore = el ? el.scrollTop : 0;
 
                 flushSync(() => {
                     setNotes(newNotes);
@@ -61,8 +67,11 @@ export default function Content({slug, notesVersion}) {
                     if (combined.length > MAX_WINDOW) setHasNewer(true);
                 });
 
+                if (el) el.scrollTo(0, scrollTopBefore + (el.scrollHeight - scrollHeightBefore));
+
                 loadingEarlierRef.current = false;
                 setLoadingEarlier(false);
+                lastLoadTimeRef.current = Date.now();
             });
     };
 
@@ -80,6 +89,7 @@ export default function Content({slug, notesVersion}) {
                     loadingNewerRef.current = false;
                     setLoadingNewer(false);
                     setHasNewer(false);
+                    lastLoadTimeRef.current = Date.now();
                     return;
                 }
 
@@ -94,12 +104,14 @@ export default function Content({slug, notesVersion}) {
 
                 loadingNewerRef.current = false;
                 setLoadingNewer(false);
+                lastLoadTimeRef.current = Date.now();
             });
     };
 
     const handleScroll = () => {
         const el = containerRef.current;
         if (!el) return;
+        if (Date.now() - lastLoadTimeRef.current < 1000) return;
         const scrollTop = el.scrollTop;
         const distFromBottom = el.scrollHeight - scrollTop - el.clientHeight;
         isAtBottomRef.current = distFromBottom < 50;
