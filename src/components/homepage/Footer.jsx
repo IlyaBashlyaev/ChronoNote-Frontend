@@ -78,8 +78,8 @@ export default function Footer({channel, onNoteCreated, editingNote, onEditSaved
                 onKeyDown={handleKeyDown}
                 style={{height: height + 'px'}}
             ></textarea>
-            <Button fa_icon="microphone" bg_color="gray"></Button>
-            <Button fa_icon="link" bg_color="gray"></Button>
+            <Button fa_icon="microphone" bg_color="gray" display="none"></Button>
+            <Button fa_icon="link" bg_color="gray" display="none"></Button>
             <Button text={editingNote ? 'Save' : 'Send'} fa_icon={editingNote ? 'floppy-disk' : 'paper-plane'} bg_color="blue" type="submit" onClick={submit}></Button>
         </footer>
     );
