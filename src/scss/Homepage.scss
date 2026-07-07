@@ -167,6 +167,11 @@ article.content {
         border: 1px solid #e7e7e7;
         border-radius: 0 8px 8px 8px;
 
+        > div.note-text {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
         > div.note-info {
             width: 100%;
             text-align: end;
