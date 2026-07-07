@@ -10,7 +10,8 @@ import axios from "../../axios-client.js";
 export default function Homepage() {
     const {token} = use_state_context(),
           [channels, setChannels] = useState(null),
-          [notesVersion, setNotesVersion] = useState(0);
+          [notesVersion, setNotesVersion] = useState(0),
+          [editingNote, setEditingNote] = useState(null);
 
     if (!token) return <Navigate to="/sign-in"/>;
 
@@ -38,8 +39,8 @@ export default function Homepage() {
             <Sidebar channels={channels} onRefresh={loadChannels}></Sidebar>
             <div className="flex">
                 <Header channel={channel}></Header>
-                <Content slug={channel?.slug} notesVersion={notesVersion}></Content>
-                <Footer channel={channel} onNoteCreated={() => setNotesVersion(v => v + 1)}></Footer>
+                <Content slug={channel?.slug} notesVersion={notesVersion} onEditNote={setEditingNote}></Content>
+                <Footer channel={channel} onNoteCreated={() => setNotesVersion(v => v + 1)} editingNote={editingNote} onEditSaved={() => { setEditingNote(null); setNotesVersion(v => v + 1); }}></Footer>
             </div>
         </main>
     );

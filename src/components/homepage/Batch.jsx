@@ -1,6 +1,6 @@
 import Note from "./Note.jsx";
 
-export default function Batch({notes, prevLastNote, onRefresh}) {
+export default function Batch({notes, prevLastNote, onRefresh, onEditNote}) {
     return (
         <section>
             {notes.map((note, index) => {
@@ -15,6 +15,7 @@ export default function Batch({notes, prevLastNote, onRefresh}) {
                             prevNote.created_at.split(' ')[0] !== note.created_at.split(' ')[0]
                         }
                         onRefresh={onRefresh}
+                        onEditNote={onEditNote}
                     />
                 );
             })}

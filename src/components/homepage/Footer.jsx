@@ -3,7 +3,7 @@ import {useEffect, useRef, useState} from "react";
 import axios from "../../axios-client.js";
 import {use_state_context} from "../../context/ContextProvider.jsx";
 
-export default function Footer({channel, onNoteCreated}) {
+export default function Footer({channel, onNoteCreated, editingNote, onEditSaved}) {
     const {user} = use_state_context(),
           textareaRef = useRef(null),
           [height, setHeight] = useState(20);
@@ -20,10 +20,31 @@ export default function Footer({channel, onNoteCreated}) {
     };
     useEffect(() => handleInput(), []);
 
-    const create_note = () => {
-        const content = textareaRef.current.value.trim();
-        if (!content || !channel) return;
+    useEffect(() => {
+        if (!editingNote) return;
+        const el = textareaRef.current;
+        if (!el) return;
+        el.value = editingNote.content;
+        handleInput();
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+    }, [editingNote]);
 
+    const submit = () => {
+        const content = textareaRef.current.value.trim();
+        if (!content) return;
+
+        if (editingNote) {
+            axios.put('/notes', {db_id: editingNote.db_id, content, created_at: editingNote.created_at}, {withCredentials: false})
+                .then(() => {
+                    textareaRef.current.value = '';
+                    handleInput();
+                    onEditSaved();
+                });
+            return;
+        }
+
+        if (!channel) return;
         const payload = {
             'type': 'text',
             'content': content,
@@ -44,7 +65,7 @@ export default function Footer({channel, onNoteCreated}) {
     const handleKeyDown = e => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            create_note();
+            submit();
         }
     };
 
@@ -52,14 +73,14 @@ export default function Footer({channel, onNoteCreated}) {
         <footer className="flex">
             <textarea
                 ref={textareaRef}
-                placeholder="Write a note..."
+                placeholder={editingNote ? 'Edit note…' : 'Write a note…'}
                 onInput={handleInput}
                 onKeyDown={handleKeyDown}
                 style={{height: height + 'px'}}
             ></textarea>
-            <Button fa_icon="microphone" color="gray"></Button>
-            <Button fa_icon="link" color="gray"></Button>
-            <Button text="Send" fa_icon="paper-plane" bg_color="blue" type="submit" onClick={create_note}></Button>
+            <Button fa_icon="microphone" bg_color="gray"></Button>
+            <Button fa_icon="link" bg_color="gray"></Button>
+            <Button text={editingNote ? 'Save' : 'Send'} fa_icon={editingNote ? 'floppy-disk' : 'paper-plane'} bg_color="blue" type="submit" onClick={submit}></Button>
         </footer>
     );
 }

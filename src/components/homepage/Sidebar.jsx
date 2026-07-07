@@ -14,6 +14,7 @@ export default function Sidebar({channels, onRefresh}) {
           [slug, setSlug] = useState(location.hash.slice(1)),
           [lastNotes, setLastNotes] = useState({}),
           [createModal, setCreateModal] = useState(false),
+          [search, setSearch] = useState(''),
           handle_click = () => setActive(!active);
 
     useEffect(() => {
@@ -49,12 +50,12 @@ export default function Sidebar({channels, onRefresh}) {
                 <div className="sidebar-content flex">
                     <h1 style={{'textAlign': 'center'}}>ChronoNote</h1>
                     <div className="search flex">
-                        <input placeholder="Search notes..."/>
+                        <input placeholder="Search notes..." value={search} onChange={e => setSearch(e.target.value)}/>
                         <Button fa_icon="plus" bg_color="blue" onClick={() => setCreateModal(true)}></Button>
                     </div>
                     <h3>All channels</h3>
                     <article className="channels flex">
-                        {channels && channels.map(channel => (
+                        {channels && channels.filter(c => c.name.toLowerCase().includes(search.toLowerCase())).map(channel => (
                             <Channel
                                 key={channel.slug}
                                 channel={channel}

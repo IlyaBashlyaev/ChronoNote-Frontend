@@ -10,7 +10,7 @@ export default function Modal({title, fields, onSubmit, onClose}) {
     const handleChange = (name, value) => setFormData(prev => ({...prev, [name]: value}));
 
     return createPortal(
-        <div className="modal-overlay flex flex-center" onClick={onClose}>
+        <div className="modal-overlay flex flex-center">
             <div className="modal flex" onClick={e => e.stopPropagation()}>
                 <h3>{title}</h3>
                 {fields.map(field => (
@@ -25,7 +25,7 @@ export default function Modal({title, fields, onSubmit, onClose}) {
                     </div>
                 ))}
                 <div className="modal-actions flex">
-                    <Button text="Cancel" onClick={onClose}/>
+                    <Button text="Cancel" bg_color="gray" onClick={onClose}/>
                     <Button text="Save" bg_color="blue" onClick={() => onSubmit(formData)}/>
                 </div>
             </div>

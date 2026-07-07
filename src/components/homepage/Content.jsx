@@ -7,7 +7,7 @@ const BATCH = 10;
 const MAX_WINDOW = BATCH * 2;
 
 
-export default function Content({slug, notesVersion}) {
+export default function Content({slug, notesVersion, onEditNote}) {
     const [notes, setNotes] = useState([]);
     const [hasEarlier, setHasEarlier] = useState(false);
     const [hasNewer, setHasNewer] = useState(false);
@@ -164,6 +164,7 @@ export default function Content({slug, notesVersion}) {
                     notes={batch}
                     prevLastNote={batchIndex === 0 ? null : batches[batchIndex - 1].at(-1)}
                     onRefresh={() => loadNotes(false)}
+                    onEditNote={onEditNote}
                 />
             ))}
             {loadingNewer && <div className="notes-loading">Loading newer notes…</div>}
