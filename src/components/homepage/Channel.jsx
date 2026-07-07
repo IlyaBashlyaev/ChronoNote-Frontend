@@ -54,7 +54,11 @@ export default function Channel({channel, isSelected, lastNote, onClick, onRefre
                 <h4>{channel.name}</h4><br/>
                 <span>{truncateMessage(lastNote?.content)}</span>
             </div>
-            <div>{lastNote ? formatTime(lastNote.created_at) : ''}</div>
+            <div>
+                {lastNote && formatTime(lastNote.created_at) !== 'NaN:NaN'
+                    ? formatTime(lastNote.created_at)
+                    : ''}
+            </div>
 
             {contextMenu && (
                 <ContextMenu

@@ -111,7 +111,10 @@ export default function Content({slug, notesVersion}) {
     const handleScroll = () => {
         const el = containerRef.current;
         if (!el) return;
-        if (Date.now() - lastLoadTimeRef.current < 1000) return;
+
+        // Set 500ms delay
+        if (Date.now() - lastLoadTimeRef.current < 500) return;
+
         const scrollTop = el.scrollTop;
         const distFromBottom = el.scrollHeight - scrollTop - el.clientHeight;
         isAtBottomRef.current = distFromBottom < 50;

@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {createPortal} from "react-dom";
 import Button from "../Button.jsx";
 
 export default function Modal({title, fields, onSubmit, onClose}) {
@@ -8,7 +9,7 @@ export default function Modal({title, fields, onSubmit, onClose}) {
 
     const handleChange = (name, value) => setFormData(prev => ({...prev, [name]: value}));
 
-    return (
+    return createPortal(
         <div className="modal-overlay flex flex-center" onClick={onClose}>
             <div className="modal flex" onClick={e => e.stopPropagation()}>
                 <h3>{title}</h3>
@@ -28,6 +29,7 @@ export default function Modal({title, fields, onSubmit, onClose}) {
                     <Button text="Save" bg_color="blue" onClick={() => onSubmit(formData)}/>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
