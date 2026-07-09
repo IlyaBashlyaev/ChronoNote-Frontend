@@ -5,19 +5,18 @@ import path from 'path';
 import process from 'node:process';
 
 // https://vite.dev/config/
+const keyPath = path.join(process.cwd(), './docker/nginx/certs/chrononote.test.key');
+const certPath = path.join(process.cwd(), './docker/nginx/certs/chrononote.test.crt');
+const httpsConfig = fs.existsSync(keyPath) && fs.existsSync(certPath)
+    ? { key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) }
+    : undefined;
+
 export default defineConfig({
     plugins: [react()],
     server: {
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        https: {
-            key: fs.readFileSync(
-                (path.join(process.cwd(), './certs/chrononote.test.key'))
-            ),
-            cert: fs.readFileSync(
-                (path.join(process.cwd(), './certs/chrononote.test.crt'))
-            ),
-        }
+        https: httpsConfig,
     }
 });
