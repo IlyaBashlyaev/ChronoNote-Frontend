@@ -1,6 +1,6 @@
 # ChronoNote Frontend
 
-ChronoNote Frontend is the React based single page application that provides the user interface for ChronoNote. It communicates with the [ChronoNote Backend]() API and uses Vite as the build and development tool.
+ChronoNote Frontend is the React based single page application that provides the user interface for ChronoNote. It communicates with the [ChronoNote Backend](https://github.com/IlyaBashlyaev/ChronoNote-Backend) API and uses Vite as the build and development tool.
 
 ## Requirements
 
